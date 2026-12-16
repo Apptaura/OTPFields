@@ -45,7 +45,7 @@ public class OTPBaseTextField {
 
     public func focusField(tag: Int) {
         #if canImport( UIKit )
-        guard let textfield = entries[tag] ?.textField as ?UITextField else {
+        guard let textfield = entries[tag]?.textField as? UITextField else {
             return
         }
         
@@ -61,14 +61,14 @@ public class OTPBaseTextField {
             return
         }
 
-        if let textfield = entries[tag] ?.textField as ?UITextField {
+        if let textfield = entries[tag]?.textField as? UITextField {
             DispatchQueue.main.async {
                 textfield.becomeFirstResponder()
             }
         } else {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.03) {
                 [weak self] in
-                self ?.focusFieldWithRetry(tag: tag, attempt: attempt + 1)
+                self?.focusFieldWithRetry(tag: tag, attempt: attempt + 1)
             }
         }
         #endif
@@ -84,7 +84,7 @@ public class OTPBaseTextField {
                 entry.setText(text)
                 
                 #if canImport( UIKit )
-                (entry.textField as ?UITextField) ?.text = text
+                (entry.textField as? UITextField)?.text = text
                 #endif
             }
         }
@@ -113,8 +113,8 @@ public class OTPBaseTextField {
 
         DispatchQueue.main.async {
             entry.setText("")
-            (entry.textField as ?UITextField) ?.text = ""
-            (entry.textField as ?UITextField) ?.becomeFirstResponder()
+            (entry.textField as? UITextField)?.text = ""
+            (entry.textField as? UITextField)?.becomeFirstResponder()
 
             self.focusFieldWithRetry(tag: actualPrev)
 
