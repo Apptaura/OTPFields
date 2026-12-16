@@ -22,6 +22,14 @@ public final class CustomOTPTextField: UITextField {
             OTPFieldManager.shared.clearNativePreviousAndFocus(from: tagIndex)
         }
     }
+    
+    public override func caretRect(for position: UITextPosition) -> CGRect {
+        guard isFirstResponder else {
+            return .zero
+        }
+
+        return super.caretRect(for: position)
+    }
 }
 
 public struct OTPTextField: UIViewRepresentable {
@@ -88,17 +96,22 @@ public struct OTPTextField: UIViewRepresentable {
     }
 
     public func updateUIView(_ uiView: CustomOTPTextField, context: Context) {
+        context.coordinator.parent = self
+
         if uiView.text != text {
             uiView.text = text
         }
 
-        let shouldSecure = (isSecure || isHidden)
+        let shouldSecure = isSecure || isHidden
+
         if uiView.isSecureTextEntry != shouldSecure {
             let wasFirstResponder = uiView.isFirstResponder
             let currentText = uiView.text
+
             uiView.isSecureTextEntry = shouldSecure
             uiView.text = nil
             uiView.text = currentText
+
             if wasFirstResponder {
                 uiView.becomeFirstResponder()
             }
@@ -108,14 +121,17 @@ public struct OTPTextField: UIViewRepresentable {
             if !uiView.isFirstResponder {
                 uiView.becomeFirstResponder()
             }
+
             DispatchQueue.main.async {
+                guard uiView.isFirstResponder else {
+                    return
+                }
+
                 let start = uiView.beginningOfDocument
                 uiView.selectedTextRange = uiView.textRange(from: start, to: start)
             }
-        } else {
-            if uiView.isFirstResponder {
-                uiView.resignFirstResponder()
-            }
+        } else if uiView.isFirstResponder {
+            uiView.resignFirstResponder()
         }
 
         uiView.isHidden = false
@@ -194,15 +210,27 @@ public struct OTPTextField: UIViewRepresentable {
         }
 
         public func textFieldDidBeginEditing(_ textField: UITextField) {
-            parent.isFocused = true
             DispatchQueue.main.async {
+                guard textField.isFirstResponder else {
+                    return
+                }
+
+                self.parent.isFocused = true
+
                 let start = textField.beginningOfDocument
                 textField.selectedTextRange = textField.textRange(from: start, to: start)
             }
         }
 
         public func textFieldDidEndEditing(_ textField: UITextField) {
-            parent.isFocused = false
+            DispatchQueue.main.async {
+                guard !textField.isFirstResponder else {
+                    return
+                }
+
+                self.parent.isFocused = false
+                textField.selectedTextRange = nil
+            }
         }
     }
 }
