@@ -154,6 +154,13 @@ public struct OTPTextField: UIViewRepresentable {
                 OTPFieldManager.shared.unregister(tag: tagToUnregister)
             }
         }
+        
+        private func handlePaste(_ value: String) {
+            let digits = value.filter { $0.isNumber }
+            guard !digits.isEmpty else { return }
+            OTPFieldManager.shared.fillFromPastedString(digits)
+            parent.onPaste(digits)
+        }
 
         public func applyText(_ newText: String) {
             parent.text = newText
@@ -169,6 +176,11 @@ public struct OTPTextField: UIViewRepresentable {
 
         @objc public func editingChanged(_ sender: UITextField) {
             let current = sender.text ?? ""
+            if current.count > parent.characterLimit {
+                sender.text = parent.text
+                handlePaste(current)
+                return
+            }
             parent.text = current
             if current.count >= parent.characterLimit {
                 Task { @MainActor in
@@ -180,9 +192,7 @@ public struct OTPTextField: UIViewRepresentable {
 
         public func textField(_ textField: UITextField, shouldChangeCharactersIn range: NSRange, replacementString string: String) -> Bool {
             if string.count > 1 {
-                Task { @MainActor in
-                    OTPFieldManager.shared.fillFromPastedString(string)
-                }
+                handlePaste(string)
                 return false
             }
             let current = textField.text ?? ""
