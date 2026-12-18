@@ -76,6 +76,7 @@ public struct OTPTextField: UIViewRepresentable {
     public func makeUIView(context: Context) -> CustomOTPTextField {
         let textfield = CustomOTPTextField(frame: .zero)
         textfield.keyboardType = .numberPad
+        textfield.textContentType = .oneTimeCode
         textfield.textAlignment = .center
         textfield.autocorrectionType = .no
         textfield.delegate = context.coordinator
